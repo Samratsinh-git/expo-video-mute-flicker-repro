@@ -9,6 +9,10 @@ const source = require("./assets/sample.mp4");
 export default function App() {
   const player = useVideoPlayer(source, (p) => {
     p.loop = true;
+    // Same setup as the app where it happens.
+    p.timeUpdateEventInterval = 0.25;
+    p.staysActiveInBackground = false;
+    p.showNowPlayingNotification = false;
     p.play();
   });
 
@@ -23,7 +27,14 @@ export default function App() {
 
   return (
     <SafeAreaView style={styles.container}>
-      <VideoView player={player} nativeControls style={styles.video} />
+      <VideoView
+        player={player}
+        nativeControls
+        contentFit="contain"
+        fullscreenOptions={{ enable: true }}
+        allowsPictureInPicture={false}
+        style={styles.video}
+      />
       <View style={styles.info}>
         <Text>Tap the mute button in the player controls once, or drag its volume slider.</Text>
         <Text style={styles.stat}>muted: {String(muted)}</Text>

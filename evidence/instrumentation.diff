@@ -1,0 +1,370 @@
+diff -ru a/ios/VideoManager.swift b/ios/VideoManager.swift
+--- a/ios/VideoManager.swift	2026-12-01 23:56:04
++++ b/ios/VideoManager.swift	2026-12-01 23:56:04
+@@ -70,8 +70,16 @@
+     }
+   }
+ 
++  func dbgPlayers() -> [VideoPlayer] {
++    return Self.managerQueue.sync { videoPlayers.allObjects }
++  }
++
+   private func setAudioSession() {
++    VVDbg.push("vmSession")
++    defer { VVDbg.pop("vmSession") }
+     let audioSession = AVAudioSession.sharedInstance()
++    VVDbg.count("VM.setAudioSession")
++    VVDbg.emit("VM setAudioSession before=\(audioSession.category.rawValue)/\(audioSession.mode.rawValue)/opts=\(audioSession.categoryOptions.rawValue) mixMode=\(String(describing: findAudioMixingMode()))")
+     let audioMixingMode = findAudioMixingMode()
+     var audioSessionCategoryOptions: AVAudioSession.CategoryOptions = audioSession.categoryOptions
+ 
+diff -ru a/ios/VideoModule.swift b/ios/VideoModule.swift
+--- a/ios/VideoModule.swift	2026-12-01 23:56:04
++++ b/ios/VideoModule.swift	2026-12-01 23:56:04
+@@ -7,6 +7,13 @@
+   public func definition() -> ModuleDefinition {
+     Name("ExpoVideo")
+ 
++    Function("__dbgSetMode") { (m: Int) in VVDbg.setMode(m) }
++    Function("__dbgGetMode") { () -> Int in VVDbg.mode }
++    Function("__dbgMark") { (s: String) in VVDbg.emit("MARK \(s)") }
++    Function("__dbgBurst") { (gapMs: Int) in VVDbg.burst(gapMs: gapMs) }
++    Function("__dbgStopLoop") { VVDbg.stopLoop() }
++    Function("__dbgStallLoop") { (periodMs: Int, blockMs: Int) in VVDbg.stallLoop(periodMs: periodMs, blockMs: blockMs) }
++
+     Function("isPictureInPictureSupported") { () -> Bool in
+       return AVPictureInPictureController.isPictureInPictureSupported()
+     }
+diff -ru a/ios/VideoPlayer.swift b/ios/VideoPlayer.swift
+--- a/ios/VideoPlayer.swift	2026-12-01 23:56:04
++++ b/ios/VideoPlayer.swift	2026-12-01 23:56:04
+@@ -1,6 +1,8 @@
+ // Copyright 2023-present 650 Industries. All rights reserved.
+ 
+ import AVFoundation
++import os.log
++import QuartzCore
+ import MediaPlayer
+ import ExpoModulesCore
+ 
+@@ -76,7 +78,11 @@
+         let payload = VolumeChangedEventPayload(volume: volume, oldVolume: oldValue)
+         safeEmit(event: "volumeChange", payload: payload)
+       }
+-      ref.volume = volume
++      let doWrite = !VVDbg.writeGuard || ref.volume != volume
++      VVDbg.emit("D volume \(oldValue)->\(volume) ref=\(ref.volume) mode=\(VVDbg.mode) write=\(doWrite)")
++      if doWrite {
++        VVDbg.push("didSet"); ref.volume = volume; VVDbg.pop("didSet")
++      }
+     }
+   }
+ 
+@@ -86,8 +92,16 @@
+         let payload = MutedChangedEventPayload(muted: isMuted, oldMuted: oldValue)
+         safeEmit(event: "mutedChange", payload: payload)
+       }
+-      ref.isMuted = isMuted
+-      VideoManager.shared.setAppropriateAudioSessionOrWarn()
++      let doWrite = !VVDbg.writeGuard || ref.isMuted != isMuted
++      let doSession = !VVDbg.sessionGuard || oldValue != isMuted
++      VVDbg.count("D.muted")
++      VVDbg.emit("D muted \(oldValue)->\(isMuted) ref=\(ref.isMuted) mode=\(VVDbg.mode) write=\(doWrite) session=\(doSession)")
++      if doWrite {
++        VVDbg.push("didSet"); ref.isMuted = isMuted; VVDbg.pop("didSet")
++      }
++      if doSession {
++        VideoManager.shared.setAppropriateAudioSessionOrWarn()
++      }
+     }
+   }
+ 
+@@ -168,7 +182,9 @@
+   }
+ 
+   private override init(_ ref: AVPlayer) {
++    VVDbg.install()
+     super.init(ref)
++    VVDbg.emit("PLAYER init cls=\(NSStringFromClass(type(of: ref))) muted=\(ref.isMuted) volume=\(ref.volume)")
+     observer = VideoPlayerObserver(owner: self, videoSourceLoader: videoSourceLoader)
+     observer?.registerDelegate(delegate: self)
+     VideoManager.shared.register(videoPlayer: self)
+@@ -428,5 +444,259 @@
+ 
+   static func == (lhs: VideoPlayer, rhs: VideoPlayer) -> Bool {
+     return ObjectIdentifier(lhs) == ObjectIdentifier(rhs)
++  }
++}
++
++// MARK: - VVDBG temporary mute-flicker instrumentation (remove before finishing)
++
++
++internal enum VVDbg {
++  static let osLog = OSLog(subsystem: "vvdbg", category: "mute")
++  private static let lock = NSLock()
++  private static var seq: Int64 = 0
++  private static var installed = false
++  private static var writeSeq = 0
++  private static var lastWriteAt: [String: Double] = [:]
++  private static var lastWriteVal: [String: Double] = [:]
++  private static var starterLeft: [String: Int] = [:]
++  private static var stats: [String: Int] = [:]
++  private static var lastStatAt = CACurrentMediaTime()
++  private static var stallTimer: Timer?
++
++  // 0 unpatched, 1 full patch, 2 write guard only, 3 session guard only
++  static var mode: Int = UserDefaults.standard.integer(forKey: "vvdbg.mode")
++  static var writeGuard: Bool { mode == 1 || mode == 2 }
++  static var sessionGuard: Bool { mode == 1 || mode == 3 }
++
++  static func setMode(_ m: Int) {
++    mode = m
++    UserDefaults.standard.set(m, forKey: "vvdbg.mode")
++    emit("MODE \(m)")
++  }
++
++  static func stamp() -> String {
++    var tv = timeval()
++    gettimeofday(&tv, nil)
++    var secs = tv.tv_sec
++    var t = tm()
++    localtime_r(&secs, &t)
++    return String(format: "%02d:%02d:%02d.%03d", t.tm_hour, t.tm_min, t.tm_sec, Int(tv.tv_usec / 1000))
++  }
++
++  static func emit(_ s: String) {
++    lock.lock(); seq += 1; let n = seq; lock.unlock()
++    os_log("VVDBG #%lld %{public}@ %{public}@ %{public}@", log: osLog, type: .default, n, stamp(), Thread.isMainThread ? "M" : "B", s)
++  }
++
++  static func count(_ k: String) {
++    lock.lock(); stats[k, default: 0] += 1; lock.unlock()
++  }
++
++  static func flag(_ k: String) -> Bool { (Thread.current.threadDictionary["vvdbg." + k] as? Int ?? 0) > 0 }
++  static func push(_ k: String) { let d = Thread.current.threadDictionary; d["vvdbg." + k] = (d["vvdbg." + k] as? Int ?? 0) + 1 }
++  static func pop(_ k: String) { let d = Thread.current.threadDictionary; d["vvdbg." + k] = (d["vvdbg." + k] as? Int ?? 1) - 1 }
++
++  static func stack(_ tag: String) {
++    let frames = Thread.callStackSymbols.prefix(48)
++    for (i, f) in frames.enumerated() {
++      emit("STK \(tag) \(i) \(f)")
++    }
++  }
++
++  // A setter write on the AVPlayer. Stacks for every non-didSet write and for the first writes after a quiet gap.
++  static func noteWrite(kind: String, value: Double, before: Double, cls: String) {
++    let src = flag("didSet") ? "didSet" : (flag("burst") ? "burst" : "other")
++    let now = CACurrentMediaTime()
++    lock.lock()
++    writeSeq += 1
++    let n = writeSeq
++    let gap = now - (lastWriteAt[kind] ?? 0)
++    if gap > 1.0 { starterLeft[kind] = 12 }
++    let wantStack = src != "didSet" || (starterLeft[kind] ?? 0) > 0 || n % 250 == 0
++    starterLeft[kind] = max(0, (starterLeft[kind] ?? 0) - 1)
++    lastWriteAt[kind] = now
++    lastWriteVal[kind] = value
++    stats["W." + kind + "." + src, default: 0] += 1
++    lock.unlock()
++    emit("W \(kind) w#\(n) v=\(value) before=\(before) src=\(src) gapMs=\(Int(gap * 1000)) cls=\(cls)")
++    if wantStack { stack("w#\(n)") }
++  }
++
++  // KVO on the AVPlayer. origin=local means it fired inside our swizzled setter.
++  static func noteKVO(kind: String, old: Double?, new: Double?, cur: Double) {
++    let local = flag("setter")
++    lock.lock()
++    let lw = lastWriteVal[kind]
++    let age = lastWriteAt[kind].map { Int((CACurrentMediaTime() - $0) * 1000) } ?? -1
++    let changed = old != nil && old != new
++    if changed { stats["K." + kind + (local ? ".local" : ".remote"), default: 0] += 1 }
++    lock.unlock()
++    let o = old.map { "\($0)" } ?? "nil"
++    let nv = new.map { "\($0)" } ?? "nil"
++    emit("K \(kind) \(o)->\(nv) cur=\(cur) origin=\(local ? "local" : "remote") lastW=\(lw.map { "\($0)" } ?? "nil") lastWAgeMs=\(age)\(changed ? "" : " (same)")")
++  }
++
++  static func install() {
++    lock.lock()
++    if installed { lock.unlock(); return }
++    installed = true
++    lock.unlock()
++    swap(AVPlayer.self, #selector(setter: AVPlayer.isMuted), #selector(AVPlayer.vvdbg_setMuted(_:)))
++    swap(AVPlayer.self, #selector(setter: AVPlayer.volume), #selector(AVPlayer.vvdbg_setVolume(_:)))
++    swap(AVAudioSession.self, NSSelectorFromString("setCategory:mode:options:error:"), #selector(AVAudioSession.vvdbg_setCategory(_:mode:options:)))
++    swap(AVAudioSession.self, NSSelectorFromString("setCategory:withOptions:error:"), #selector(AVAudioSession.vvdbg_setCategory(_:options:)))
++    swap(AVAudioSession.self, NSSelectorFromString("setCategory:error:"), #selector(AVAudioSession.vvdbg_setCategory(_:)))
++    swap(AVAudioSession.self, NSSelectorFromString("setActive:withOptions:error:"), #selector(AVAudioSession.vvdbg_setActive(_:options:)))
++    swap(AVAudioSession.self, NSSelectorFromString("setActive:error:"), #selector(AVAudioSession.vvdbg_setActive(_:)))
++    observeSession()
++    startLagMonitor()
++    let s = AVAudioSession.sharedInstance()
++    emit("INSTALLED mode=\(mode) app=\(Bundle.main.bundleIdentifier ?? "?") session=\(s.category.rawValue)/\(s.mode.rawValue)/opts=\(s.categoryOptions.rawValue) other=\(s.isOtherAudioPlaying)")
++  }
++
++  private static func swap(_ cls: AnyClass, _ a: Selector, _ b: Selector) {
++    guard let m1 = class_getInstanceMethod(cls, a), let m2 = class_getInstanceMethod(cls, b) else {
++      emit("SWIZZLE FAIL \(cls) \(a)")
++      return
++    }
++    if class_addMethod(cls, a, method_getImplementation(m2), method_getTypeEncoding(m2)) {
++      class_replaceMethod(cls, b, method_getImplementation(m1), method_getTypeEncoding(m1))
++    } else {
++      method_exchangeImplementations(m1, m2)
++    }
++    emit("SWIZZLED \(cls) \(a)")
++  }
++
++  private static func observeSession() {
++    let c = NotificationCenter.default
++    let s = AVAudioSession.sharedInstance()
++    let names: [Notification.Name] = [
++      AVAudioSession.routeChangeNotification, AVAudioSession.interruptionNotification,
++      AVAudioSession.silenceSecondaryAudioHintNotification, AVAudioSession.mediaServicesWereResetNotification,
++      AVAudioSession.mediaServicesWereLostNotification,
++    ]
++    for name in names {
++      c.addObserver(forName: name, object: s, queue: nil) { note in
++        emit("SESSION-NOTE \(name.rawValue) info=\(note.userInfo.map { "\($0)" } ?? "-") now=\(s.category.rawValue)/\(s.mode.rawValue)/opts=\(s.categoryOptions.rawValue)")
++      }
++    }
++  }
++
++  private static func startLagMonitor() {
++    let t = Thread {
++      while true {
++        let sem = DispatchSemaphore(value: 0)
++        let t0 = CACurrentMediaTime()
++        DispatchQueue.main.async { sem.signal() }
++        sem.wait()
++        let dt = (CACurrentMediaTime() - t0) * 1000
++        if dt > 50 {
++          count("LAG>50")
++          emit("LAG main \(Int(dt))ms")
++        }
++        tickStats()
++        usleep(16_000)
++      }
++    }
++    t.name = "vvdbg.lag"
++    t.start()
++  }
++
++  private static func tickStats() {
++    let now = CACurrentMediaTime()
++    lock.lock()
++    guard now - lastStatAt >= 1.0 else { lock.unlock(); return }
++    lastStatAt = now
++    let snapshot = stats
++    stats = [:]
++    lock.unlock()
++    if !snapshot.isEmpty {
++      emit("STATS mode=\(mode) " + snapshot.sorted { $0.key < $1.key }.map { "\($0.key)=\($0.value)" }.joined(separator: " "))
++    }
++  }
++
++  // Two opposite raw writes on every player, gapMs apart (0 = same runloop turn).
++  static func burst(gapMs: Int) {
++    DispatchQueue.main.async {
++      for p in VideoManager.shared.dbgPlayers() {
++        let cur = p.ref.isMuted
++        emit("BURST start gap=\(gapMs) cur=\(cur)")
++        push("burst"); p.ref.isMuted = !cur; pop("burst")
++        let back = {
++          push("burst"); p.ref.isMuted = cur; pop("burst")
++          emit("BURST done")
++        }
++        if gapMs <= 0 { back() } else { DispatchQueue.main.asyncAfter(deadline: .now() + .milliseconds(gapMs), execute: back) }
++      }
++    }
++  }
++
++  // Ends a loop by switching to the full patch for 600 ms.
++  static func stopLoop() {
++    let prev = mode
++    setMode(1)
++    DispatchQueue.main.asyncAfter(deadline: .now() + .milliseconds(600)) { setMode(prev) }
++  }
++
++  // Blocks the main thread for blockMs every periodMs (0 stops).
++  static func stallLoop(periodMs: Int, blockMs: Int) {
++    DispatchQueue.main.async {
++      stallTimer?.invalidate()
++      stallTimer = nil
++      emit("STALL period=\(periodMs) block=\(blockMs)")
++      guard periodMs > 0 else { return }
++      let timer = Timer(timeInterval: Double(periodMs) / 1000, repeats: true) { _ in usleep(useconds_t(blockMs * 1000)) }
++      RunLoop.main.add(timer, forMode: .common)
++      stallTimer = timer
++    }
++  }
++}
++
++extension AVPlayer {
++  @objc func vvdbg_setMuted(_ m: Bool) {
++    VVDbg.noteWrite(kind: "muted", value: m ? 1 : 0, before: isMuted ? 1 : 0, cls: NSStringFromClass(type(of: self)))
++    VVDbg.push("setter")
++    vvdbg_setMuted(m)
++    VVDbg.pop("setter")
++  }
++
++  @objc func vvdbg_setVolume(_ v: Float) {
++    VVDbg.noteWrite(kind: "volume", value: Double(v), before: Double(volume), cls: NSStringFromClass(type(of: self)))
++    VVDbg.push("setter")
++    vvdbg_setVolume(v)
++    VVDbg.pop("setter")
++  }
++}
++
++extension AVAudioSession {
++  private func vvdbgNote(_ what: String) {
++    VVDbg.count("SESSION." + what.prefix(while: { $0 != " " }))
++    VVDbg.emit("SESSION \(what) | was=\(category.rawValue)/\(mode.rawValue)/opts=\(categoryOptions.rawValue)")
++    if !VVDbg.flag("vmSession") { VVDbg.stack("session") }
++  }
++
++  @objc func vvdbg_setCategory(_ c: AVAudioSession.Category, mode m: AVAudioSession.Mode, options o: AVAudioSession.CategoryOptions) throws {
++    vvdbgNote("setCategory \(c.rawValue)/\(m.rawValue)/opts=\(o.rawValue)")
++    do { try vvdbg_setCategory(c, mode: m, options: o) } catch { VVDbg.emit("SESSION setCategory ERROR \(error)"); throw error }
++  }
++
++  @objc func vvdbg_setCategory(_ c: AVAudioSession.Category, options o: AVAudioSession.CategoryOptions) throws {
++    vvdbgNote("setCategory \(c.rawValue)/opts=\(o.rawValue)")
++    do { try vvdbg_setCategory(c, options: o) } catch { VVDbg.emit("SESSION setCategory ERROR \(error)"); throw error }
++  }
++
++  @objc func vvdbg_setCategory(_ c: AVAudioSession.Category) throws {
++    vvdbgNote("setCategory \(c.rawValue)")
++    do { try vvdbg_setCategory(c) } catch { VVDbg.emit("SESSION setCategory ERROR \(error)"); throw error }
++  }
++
++  @objc func vvdbg_setActive(_ a: Bool, options o: AVAudioSession.SetActiveOptions) throws {
++    vvdbgNote("setActive \(a) opts=\(o.rawValue)")
++    do { try vvdbg_setActive(a, options: o) } catch { VVDbg.emit("SESSION setActive ERROR \(error)"); throw error }
++  }
++
++  @objc func vvdbg_setActive(_ a: Bool) throws {
++    vvdbgNote("setActive \(a)")
++    do { try vvdbg_setActive(a) } catch { VVDbg.emit("SESSION setActive ERROR \(error)"); throw error }
+   }
+ }
+diff -ru a/ios/VideoPlayerObserver.swift b/ios/VideoPlayerObserver.swift
+--- a/ios/VideoPlayerObserver.swift	2026-12-01 23:56:04
++++ b/ios/VideoPlayerObserver.swift	2026-12-01 23:56:04
+@@ -489,6 +489,7 @@
+   }
+ 
+   private func onPlayerVolumeChanged(_ player: AVPlayer, _ change: NSKeyValueObservedChange<Float>) {
++    VVDbg.noteKVO(kind: "volume", old: change.oldValue.map { Double($0) }, new: change.newValue.map { Double($0) }, cur: Double(player.volume))
+     if let newVolume = change.newValue, change.oldValue != change.newValue {
+       delegates.forEach { delegate in
+         delegate.value?.onVolumeChanged(player: player, oldVolume: change.oldValue, newVolume: newVolume)
+@@ -497,6 +498,7 @@
+   }
+ 
+   private func onPlayerIsMutedChanged(_ player: AVPlayer, _ change: NSKeyValueObservedChange<Bool>) {
++    VVDbg.noteKVO(kind: "muted", old: change.oldValue.map { $0 ? 1 : 0 }, new: change.newValue.map { $0 ? 1 : 0 }, cur: player.isMuted ? 1 : 0)
+     if let newIsMuted = change.newValue, change.oldValue != change.newValue {
+       delegates.forEach { delegate in
+         delegate.value?.onIsMutedChanged(player: player, oldIsMuted: change.oldValue, newIsMuted: newIsMuted)

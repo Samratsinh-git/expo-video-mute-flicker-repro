@@ -1,0 +1,147 @@
+23:18:41.444 bg   MARK burst button 0
+23:18:41.444 main BURST start gap=0 cur=false
+23:18:41.444 main W muted w#81 v=1.0 before=0.0 src=burst gapMs=12048 cls=AVPlayer
+23:18:41.450 main W muted w#82 v=1.0 before=0.0 src=burst gapMs=5 cls=AVQueuePlayer
+23:18:41.455 main K muted 0.0->1.0 cur=1.0 origin=remote lastW=1.0 lastWAgeMs=5
+23:18:41.455 main D muted false->true ref=true mode=0 write=true session=true
+23:18:41.456 main W muted w#83 v=1.0 before=1.0 src=didSet gapMs=6 cls=AVPlayer
+23:18:41.463 main W muted w#84 v=1.0 before=1.0 src=didSet gapMs=7 cls=AVQueuePlayer
+23:18:41.474 main K muted 1.0->1.0 cur=1.0 origin=remote lastW=1.0 lastWAgeMs=10 (same)
+23:18:41.474 main W muted w#85 v=0.0 before=1.0 src=burst gapMs=10 cls=AVPlayer
+23:18:41.476 main W muted w#86 v=0.0 before=1.0 src=burst gapMs=2 cls=AVQueuePlayer
+23:18:41.482 main K muted 1.0->0.0 cur=0.0 origin=remote lastW=0.0 lastWAgeMs=5
+23:18:41.482 main D muted true->false ref=false mode=0 write=true session=true
+23:18:41.482 main W muted w#87 v=0.0 before=0.0 src=didSet gapMs=5 cls=AVPlayer
+23:18:41.488 main W muted w#88 v=0.0 before=0.0 src=didSet gapMs=6 cls=AVQueuePlayer
+23:18:41.494 main K muted 0.0->0.0 cur=0.0 origin=remote lastW=0.0 lastWAgeMs=5 (same)
+23:18:41.494 main BURST done
+23:18:41.494 main K muted 0.0->1.0 cur=1.0 origin=remote lastW=0.0 lastWAgeMs=6
+23:18:41.495 main D muted false->true ref=true mode=0 write=true session=true
+23:18:41.495 main W muted w#89 v=1.0 before=1.0 src=didSet gapMs=6 cls=AVPlayer
+23:18:41.500 main W muted w#90 v=1.0 before=0.0 src=didSet gapMs=4 cls=AVQueuePlayer
+23:18:41.505 main K muted 1.0->1.0 cur=1.0 origin=remote lastW=1.0 lastWAgeMs=5 (same)
+23:18:41.506 main K muted 1.0->0.0 cur=0.0 origin=remote lastW=1.0 lastWAgeMs=6
+23:18:41.506 main D muted true->false ref=false mode=0 write=true session=true
+23:18:41.506 main W muted w#91 v=0.0 before=0.0 src=didSet gapMs=6 cls=AVPlayer
+23:18:41.510 main W muted w#92 v=0.0 before=1.0 src=didSet gapMs=3 cls=AVQueuePlayer
+23:18:41.517 main K muted 0.0->0.0 cur=0.0 origin=remote lastW=0.0 lastWAgeMs=7 (same)
+23:18:41.522 main K muted 0.0->1.0 cur=1.0 origin=remote lastW=0.0 lastWAgeMs=11
+23:18:41.522 main D muted false->true ref=true mode=0 write=true session=true
+23:18:41.522 main W muted w#93 v=1.0 before=1.0 src=didSet gapMs=12 cls=AVPlayer
+23:18:41.522 main W muted w#94 v=1.0 before=0.0 src=didSet gapMs=0 cls=AVQueuePlayer
+23:18:41.522 main K muted 1.0->1.0 cur=1.0 origin=remote lastW=1.0 lastWAgeMs=0 (same)
+23:18:41.535 main K muted 1.0->0.0 cur=0.0 origin=remote lastW=1.0 lastWAgeMs=13
+23:18:41.536 main D muted true->false ref=false mode=0 write=true session=true
+23:18:41.536 main W muted w#95 v=0.0 before=0.0 src=didSet gapMs=14 cls=AVPlayer
+23:18:41.536 main W muted w#96 v=0.0 before=1.0 src=didSet gapMs=0 cls=AVQueuePlayer
+23:18:41.536 main K muted 0.0->0.0 cur=0.0 origin=remote lastW=0.0 lastWAgeMs=0 (same)
+23:18:41.539 main K muted 0.0->1.0 cur=1.0 origin=remote lastW=0.0 lastWAgeMs=3
+23:18:41.540 main D muted false->true ref=true mode=0 write=true session=true
+23:18:41.540 main W muted w#97 v=1.0 before=1.0 src=didSet gapMs=4 cls=AVPlayer
+23:18:41.541 main W muted w#98 v=1.0 before=0.0 src=didSet gapMs=0 cls=AVQueuePlayer
+23:18:41.541 main K muted 1.0->1.0 cur=1.0 origin=remote lastW=1.0 lastWAgeMs=0 (same)
+23:18:41.564 main K muted 1.0->0.0 cur=0.0 origin=remote lastW=1.0 lastWAgeMs=23
+23:18:41.564 main D muted true->false ref=false mode=0 write=true session=true
+23:18:41.564 main W muted w#99 v=0.0 before=0.0 src=didSet gapMs=23 cls=AVPlayer
+23:18:41.564 main W muted w#100 v=0.0 before=1.0 src=didSet gapMs=0 cls=AVQueuePlayer
+23:18:41.564 main K muted 0.0->0.0 cur=0.0 origin=remote lastW=0.0 lastWAgeMs=0 (same)
+23:18:41.567 main K muted 0.0->1.0 cur=1.0 origin=remote lastW=0.0 lastWAgeMs=3
+23:18:41.568 main D muted false->true ref=true mode=0 write=true session=true
+23:18:41.568 main W muted w#101 v=1.0 before=1.0 src=didSet gapMs=3 cls=AVPlayer
+23:18:41.568 main W muted w#102 v=1.0 before=0.0 src=didSet gapMs=0 cls=AVQueuePlayer
+23:18:41.568 main K muted 1.0->1.0 cur=1.0 origin=remote lastW=1.0 lastWAgeMs=0 (same)
+23:18:41.578 main K muted 1.0->0.0 cur=0.0 origin=remote lastW=1.0 lastWAgeMs=10
+23:18:41.579 main D muted true->false ref=false mode=0 write=true session=true
+23:18:41.579 main W muted w#103 v=0.0 before=0.0 src=didSet gapMs=10 cls=AVPlayer
+23:18:41.579 main W muted w#104 v=0.0 before=1.0 src=didSet gapMs=0 cls=AVQueuePlayer
+23:18:41.579 main K muted 0.0->0.0 cur=0.0 origin=remote lastW=0.0 lastWAgeMs=0 (same)
+23:18:41.582 main K muted 0.0->1.0 cur=1.0 origin=remote lastW=0.0 lastWAgeMs=3
+23:18:41.582 main D muted false->true ref=true mode=0 write=true session=true
+23:18:41.583 main W muted w#105 v=1.0 before=1.0 src=didSet gapMs=3 cls=AVPlayer
+23:18:41.583 main W muted w#106 v=1.0 before=0.0 src=didSet gapMs=0 cls=AVQueuePlayer
+23:18:41.583 main K muted 1.0->1.0 cur=1.0 origin=remote lastW=1.0 lastWAgeMs=0 (same)
+23:18:41.597 main K muted 1.0->0.0 cur=0.0 origin=remote lastW=1.0 lastWAgeMs=14
+23:18:41.597 main D muted true->false ref=false mode=0 write=true session=true
+23:18:41.597 main W muted w#107 v=0.0 before=0.0 src=didSet gapMs=14 cls=AVPlayer
+23:18:41.597 main W muted w#108 v=0.0 before=1.0 src=didSet gapMs=0 cls=AVQueuePlayer
+23:18:41.598 main K muted 0.0->0.0 cur=0.0 origin=remote lastW=0.0 lastWAgeMs=0 (same)
+23:18:41.601 main K muted 0.0->1.0 cur=1.0 origin=remote lastW=0.0 lastWAgeMs=3
+23:18:41.601 main D muted false->true ref=true mode=0 write=true session=true
+23:18:41.601 main W muted w#109 v=1.0 before=1.0 src=didSet gapMs=3 cls=AVPlayer
+23:18:41.601 main W muted w#110 v=1.0 before=0.0 src=didSet gapMs=0 cls=AVQueuePlayer
+23:18:41.601 main K muted 1.0->1.0 cur=1.0 origin=remote lastW=1.0 lastWAgeMs=0 (same)
+23:18:41.612 main K muted 1.0->0.0 cur=0.0 origin=remote lastW=1.0 lastWAgeMs=10
+23:18:41.612 main D muted true->false ref=false mode=0 write=true session=true
+23:18:41.612 main W muted w#111 v=0.0 before=0.0 src=didSet gapMs=11 cls=AVPlayer
+23:18:41.612 main W muted w#112 v=0.0 before=1.0 src=didSet gapMs=0 cls=AVQueuePlayer
+23:18:41.612 main K muted 0.0->0.0 cur=0.0 origin=remote lastW=0.0 lastWAgeMs=0 (same)
+23:18:41.615 main K muted 0.0->1.0 cur=1.0 origin=remote lastW=0.0 lastWAgeMs=2
+23:18:41.615 main D muted false->true ref=true mode=0 write=true session=true
+23:18:41.615 main W muted w#113 v=1.0 before=1.0 src=didSet gapMs=3 cls=AVPlayer
+23:18:41.616 main W muted w#114 v=1.0 before=0.0 src=didSet gapMs=0 cls=AVQueuePlayer
+23:18:41.616 main K muted 1.0->1.0 cur=1.0 origin=remote lastW=1.0 lastWAgeMs=0 (same)
+23:18:41.627 main K muted 1.0->0.0 cur=0.0 origin=remote lastW=1.0 lastWAgeMs=11
+23:18:41.627 main D muted true->false ref=false mode=0 write=true session=true
+23:18:41.627 main W muted w#115 v=0.0 before=0.0 src=didSet gapMs=11 cls=AVPlayer
+23:18:41.627 main W muted w#116 v=0.0 before=1.0 src=didSet gapMs=0 cls=AVQueuePlayer
+23:18:41.627 main K muted 0.0->0.0 cur=0.0 origin=remote lastW=0.0 lastWAgeMs=0 (same)
+23:18:41.631 main K muted 0.0->1.0 cur=1.0 origin=remote lastW=0.0 lastWAgeMs=3
+23:18:41.631 main D muted false->true ref=true mode=0 write=true session=true
+23:18:41.631 main W muted w#117 v=1.0 before=1.0 src=didSet gapMs=4 cls=AVPlayer
+23:18:41.632 main W muted w#118 v=1.0 before=0.0 src=didSet gapMs=0 cls=AVQueuePlayer
+23:18:41.632 main K muted 1.0->1.0 cur=1.0 origin=remote lastW=1.0 lastWAgeMs=0 (same)
+23:18:41.655 main K muted 1.0->0.0 cur=0.0 origin=remote lastW=1.0 lastWAgeMs=23
+23:18:41.655 main D muted true->false ref=false mode=0 write=true session=true
+23:18:41.655 main W muted w#119 v=0.0 before=0.0 src=didSet gapMs=23 cls=AVPlayer
+23:18:41.655 main W muted w#120 v=0.0 before=1.0 src=didSet gapMs=0 cls=AVQueuePlayer
+23:18:41.655 main K muted 0.0->0.0 cur=0.0 origin=remote lastW=0.0 lastWAgeMs=0 (same)
+23:18:41.655 main K muted 0.0->1.0 cur=1.0 origin=remote lastW=0.0 lastWAgeMs=0
+23:18:41.656 main D muted false->true ref=true mode=0 write=true session=true
+23:18:41.656 main W muted w#121 v=1.0 before=1.0 src=didSet gapMs=0 cls=AVPlayer
+23:18:41.656 main W muted w#122 v=1.0 before=0.0 src=didSet gapMs=0 cls=AVQueuePlayer
+23:18:41.656 main K muted 1.0->1.0 cur=1.0 origin=remote lastW=1.0 lastWAgeMs=0 (same)
+23:18:41.673 main K muted 1.0->0.0 cur=0.0 origin=remote lastW=1.0 lastWAgeMs=16
+23:18:41.673 main D muted true->false ref=false mode=0 write=true session=true
+23:18:41.673 main W muted w#123 v=0.0 before=0.0 src=didSet gapMs=17 cls=AVPlayer
+23:18:41.673 main W muted w#124 v=0.0 before=1.0 src=didSet gapMs=0 cls=AVQueuePlayer
+23:18:41.673 main K muted 0.0->0.0 cur=0.0 origin=remote lastW=0.0 lastWAgeMs=0 (same)
+23:18:41.677 main K muted 0.0->1.0 cur=1.0 origin=remote lastW=0.0 lastWAgeMs=3
+23:18:41.677 main D muted false->true ref=true mode=0 write=true session=true
+23:18:41.677 main W muted w#125 v=1.0 before=1.0 src=didSet gapMs=4 cls=AVPlayer
+23:18:41.677 main W muted w#126 v=1.0 before=0.0 src=didSet gapMs=0 cls=AVQueuePlayer
+23:18:41.678 main K muted 1.0->1.0 cur=1.0 origin=remote lastW=1.0 lastWAgeMs=0 (same)
+23:18:41.695 main K muted 1.0->0.0 cur=0.0 origin=remote lastW=1.0 lastWAgeMs=17
+23:18:41.695 main D muted true->false ref=false mode=0 write=true session=true
+23:18:41.695 main W muted w#127 v=0.0 before=0.0 src=didSet gapMs=17 cls=AVPlayer
+23:18:41.695 main W muted w#128 v=0.0 before=1.0 src=didSet gapMs=0 cls=AVQueuePlayer
+23:18:41.695 main K muted 0.0->0.0 cur=0.0 origin=remote lastW=0.0 lastWAgeMs=0 (same)
+23:18:41.699 main K muted 0.0->1.0 cur=1.0 origin=remote lastW=0.0 lastWAgeMs=4
+23:18:41.700 main D muted false->true ref=true mode=0 write=true session=true
+23:18:41.700 main W muted w#129 v=1.0 before=1.0 src=didSet gapMs=4 cls=AVPlayer
+23:18:41.700 main W muted w#130 v=1.0 before=0.0 src=didSet gapMs=0 cls=AVQueuePlayer
+23:18:41.700 main K muted 1.0->1.0 cur=1.0 origin=remote lastW=1.0 lastWAgeMs=0 (same)
+23:18:41.713 main K muted 1.0->0.0 cur=0.0 origin=remote lastW=1.0 lastWAgeMs=13
+23:18:41.714 main D muted true->false ref=false mode=0 write=true session=true
+23:18:41.714 main W muted w#131 v=0.0 before=0.0 src=didSet gapMs=13 cls=AVPlayer
+23:18:41.714 main W muted w#132 v=0.0 before=1.0 src=didSet gapMs=0 cls=AVQueuePlayer
+23:18:41.714 main K muted 0.0->0.0 cur=0.0 origin=remote lastW=0.0 lastWAgeMs=0 (same)
+23:18:41.718 main K muted 0.0->1.0 cur=1.0 origin=remote lastW=0.0 lastWAgeMs=3
+23:18:41.718 main D muted false->true ref=true mode=0 write=true session=true
+23:18:41.718 main W muted w#133 v=1.0 before=1.0 src=didSet gapMs=4 cls=AVPlayer
+23:18:41.718 main W muted w#134 v=1.0 before=0.0 src=didSet gapMs=0 cls=AVQueuePlayer
+23:18:41.718 main K muted 1.0->1.0 cur=1.0 origin=remote lastW=1.0 lastWAgeMs=0 (same)
+23:18:41.733 main K muted 1.0->0.0 cur=0.0 origin=remote lastW=1.0 lastWAgeMs=14
+23:18:41.733 main D muted true->false ref=false mode=0 write=true session=true
+23:18:41.734 main W muted w#135 v=0.0 before=0.0 src=didSet gapMs=15 cls=AVPlayer
+23:18:41.734 main W muted w#136 v=0.0 before=1.0 src=didSet gapMs=0 cls=AVQueuePlayer
+23:18:41.734 main K muted 0.0->0.0 cur=0.0 origin=remote lastW=0.0 lastWAgeMs=0 (same)
+23:18:41.736 main K muted 0.0->1.0 cur=1.0 origin=remote lastW=0.0 lastWAgeMs=2
+23:18:41.737 main D muted false->true ref=true mode=0 write=true session=true
+23:18:41.737 main W muted w#137 v=1.0 before=1.0 src=didSet gapMs=3 cls=AVPlayer
+23:18:41.737 main W muted w#138 v=1.0 before=0.0 src=didSet gapMs=0 cls=AVQueuePlayer
+23:18:41.737 main K muted 1.0->1.0 cur=1.0 origin=remote lastW=1.0 lastWAgeMs=0 (same)
+23:18:41.749 main K muted 1.0->0.0 cur=0.0 origin=remote lastW=1.0 lastWAgeMs=11
+23:18:41.749 main D muted true->false ref=false mode=0 write=true session=true
+23:18:41.749 main W muted w#139 v=0.0 before=0.0 src=didSet gapMs=12 cls=AVPlayer
+23:18:41.749 main W muted w#140 v=0.0 before=1.0 src=didSet gapMs=0 cls=AVQueuePlayer
+23:18:41.749 main K muted 0.0->0.0 cur=0.0 origin=remote lastW=0.0 lastWAgeMs=0 (same)
